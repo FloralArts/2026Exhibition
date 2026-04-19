@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>2026 花藝創作展</title>
+    <style>
+        :root {
+            --primary-color: #2d5a27;
+            --bg-color: #f9fbf9;
+            --card-bg: #ffffff;
+            --text-color: #333;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            margin: 0;
+            padding: 20px;
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        h1 {
+            text-align: center;
+            color: var(--primary-color);
+            font-size: 2.5rem;
+            margin-bottom: 30px;
+        }
+
+        /* 創作者卡片設計 */
+        .designer-card {
+            background: var(--card-bg);
+            border: 2px solid #e0e0e0;
+            border-radius: 12px;
+            padding: 25px;
+            margin-bottom: 40px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+            scroll-margin-top: 20px; /* 錨點跳轉時留白 */
+        }
+
+        .designer-card:target {
+            border-color: var(--primary-color);
+            background-color: #fffdf5;
+        }
+
+        .field {
+            margin-bottom: 15px;
+            font-size: 1.25rem; /* 加大字體 */
+        }
+
+        .label {
+            font-weight: bold;
+            color: var(--primary-color);
+            display: inline-block;
+            min-width: 100px;
+        }
+
+        .concept-box {
+            margin-top: 20px;
+            padding-top: 15px;
+            border-top: 1px dashed #ccc;
+        }
+
+        .concept-title {
+            display: block;
+            font-weight: bold;
+            font-size: 1.4rem;
+            margin-bottom: 10px;
+            color: var(--primary-color);
+        }
+
+        .concept-text {
+            font-size: 1.3rem;
+            white-space: pre-wrap; /* 保留換行 */
+            color: #444;
+        }
+
+        /* 讀取中狀態 */
+        #loading {
+            text-align: center;
+            font-size: 1.5rem;
+            padding: 50px;
+        }
+
+        /* 手機版優化 */
+        @media (max-width: 600px) {
+            body { padding: 10px; }
+            h1 { font-size: 2rem; }
+            .field { font-size: 1.2rem; }
+            .label { display: block; margin-bottom: 5px; }
+            .concept-text { font-size: 1.2rem; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>2026 花藝創作展覽</h1>
+    <div id="loading">資料讀取中，請稍候...</div>
+    <div id="app"></div>
+</div>
+
+<script>
+    // 1. 請在此處貼入您從 GAS 部署後取得的網址
+    const API_URL = '您的_GAS_網頁應用程式_URL';
+
+    async function fetchData() {
+        try {
+            const response = await fetch(API_URL);
+            const data = await response.json();
+            renderData(data);
+            document.getElementById('loading').style.display = 'none';
+            
+            // 2. 處理網址錨點跳轉 (例如 #designer001)
+            if(window.location.hash) {
+                const targetId = window.location.hash.substring(1);
+                const element = document.getElementById(targetId);
+                if(element) {
+                    setTimeout(() => element.scrollIntoView({ behavior: 'smooth' }), 500);
+                }
+            }
+        } catch (error) {
+            document.getElementById('loading').innerText = '資料載入失敗，請檢查網路連線。';
+            console.error(error);
+        }
+    }
+
+    function renderData(items) {
+        const app = document.getElementById('app');
+        // 假設您的會友證號格式是 designer001 這種形式，
+        // 或者我們會自動生成 ID 供網址跳轉使用
+        app.innerHTML = items.map((item, index) => {
+            // 生成 ID，優先使用會友證號，若無則用 index
+            const anchorId = item["您的會友證號"] ? `designer${item["您的會友證號"].toString().padStart(3, '0')}` : `id${index}`;
+            
+            return `
+                <div class="designer-card" id="${anchorId}">
+                    <div class="field"><span class="label">作品名稱：</span>${item["作品名稱"] || '未填寫'}</div>
+                    <div class="field"><span class="label">花材：</span>${item["花材"] || '無'}</div>
+                    <div class="field"><span class="label">花器：</span>${item["花器"] || '無'}</div>
+                    <div class="field"><span class="label">花型：</span>${item["花型"] || '無'}</div>
+                    <div class="field"><span class="label">作者：</span>${item["中文姓名"]} (${item["您的會友證號"]})</div>
+                    
+                    <div class="concept-box">
+                        <span class="concept-title">創作理念：</span>
+                        <div class="concept-text">${item["創作理念"] || '（創作者尚未提供理念）'}</div>
+                    </div>
+                </div>
+            `;
+        }).join('');
+    }
+
+    fetchData();
+</script>
+
+</body>
+</html>

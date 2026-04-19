@@ -107,37 +107,89 @@
 </div>
 
 <script>
-    // 1. 請在此處貼入您從 GAS 部署後取得的網址
+    // 1. 之後可改成您的 GAS 網址；目前先用假資料讓畫面能顯示
     const API_URL = '您的_GAS_網頁應用程式_URL';
 
+    const MOCK_DATA = [
+        {
+            "作品名稱": "春日花語",
+            "花材": "玫瑰、桔梗、尤加利葉",
+            "花器": "白瓷花器",
+            "花型": "自然風",
+            "中文姓名": "王小花",
+            "您的會友證號": "001",
+            "創作理念": "以春天甦醒的生命力為靈感，運用柔和色彩與自然線條，呈現花朵在晨光中綻放的溫柔與希望。"
+        },
+        {
+            "作品名稱": "晨露花影",
+            "花材": "百合、滿天星、山蘇葉",
+            "花器": "透明玻璃瓶",
+            "花型": "直立型",
+            "中文姓名": "林雅芬",
+            "您的會友證號": "002",
+            "創作理念": "透過高低層次的花材配置，表現晨光灑落花間、露珠輕掛枝葉的清新感受。"
+        },
+        {
+            "作品名稱": "夏夜微風",
+            "花材": "向日葵、康乃馨、文竹",
+            "花器": "藤編花籃",
+            "花型": "放射型",
+            "中文姓名": "陳美珠",
+            "您的會友證號": "003",
+            "創作理念": "以溫暖明亮的色彩，描繪夏日晚風拂過庭院時，花草自然搖曳的節奏與活力。"
+        },
+        {
+            "作品名稱": "秋色映彩堂",
+            "花材": "菊花、火鶴、楓葉",
+            "花器": "古銅陶器",
+            "花型": "半圓型",
+            "中文姓名": "張麗華",
+            "您的會友證號": "004",
+            "創作理念": "結合秋日色彩與穩重器皿，展現豐收季節中沉靜、典雅而富層次的視覺氛圍。"
+        }
+    ];
+
     async function fetchData() {
+        const loading = document.getElementById('loading');
+
+        // 若尚未設定正式 API，直接顯示假資料
+        if (!API_URL || API_URL === '您的_GAS_網頁應用程式_URL') {
+            renderData(MOCK_DATA);
+            loading.style.display = 'none';
+            handleAnchorScroll();
+            return;
+        }
+
         try {
             const response = await fetch(API_URL);
             const data = await response.json();
-            renderData(data);
-            document.getElementById('loading').style.display = 'none';
-            
-            // 2. 處理網址錨點跳轉 (例如 #designer001)
-            if(window.location.hash) {
-                const targetId = window.location.hash.substring(1);
-                const element = document.getElementById(targetId);
-                if(element) {
-                    setTimeout(() => element.scrollIntoView({ behavior: 'smooth' }), 500);
-                }
-            }
+            renderData(Array.isArray(data) && data.length ? data : MOCK_DATA);
+            loading.style.display = 'none';
+            handleAnchorScroll();
         } catch (error) {
-            document.getElementById('loading').innerText = '資料載入失敗，請檢查網路連線。';
             console.error(error);
+            renderData(MOCK_DATA);
+            loading.style.display = 'none';
+        }
+    }
+
+    function handleAnchorScroll() {
+        if (window.location.hash) {
+            const targetId = window.location.hash.substring(1);
+            const element = document.getElementById(targetId);
+            if (element) {
+                setTimeout(() => element.scrollIntoView({ behavior: 'smooth' }), 500);
+            }
         }
     }
 
     function renderData(items) {
         const app = document.getElementById('app');
-        // 假設您的會友證號格式是 designer001 這種形式，
-        // 或者我們會自動生成 ID 供網址跳轉使用
+        // 以會友證號當成錨點，例如網址加上 #001 可直接跳到該筆資料
         app.innerHTML = items.map((item, index) => {
-            // 生成 ID，優先使用會友證號，若無則用 index
-            const anchorId = item["您的會友證號"] ? `designer${item["您的會友證號"].toString().padStart(3, '0')}` : `id${index}`;
+            const anchorId = item["您的會友證號"]
+                ? item["您的會友證號"].toString().padStart(3, '0')
+                : `id${index}`;
             
             return `
                 <div class="designer-card" id="${anchorId}">
